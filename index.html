@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para Belén</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --accent:#f59e0b;
+      --soft:#fef3c7;
+      --muted:#94a3b8;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;background:radial-gradient(1200px 800px at 10% -10%,#0b1024 0%,#0f172a 35%,#0b1024 100%);color:white}
+    .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px}
+    .card{width:min(900px,95vw);background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:26px 26px 8px;box-shadow:0 15px 40px rgba(0,0,0,.5);transition:transform 0.3s ease;}
+    .card:hover{transform:translateY(-5px);}
+    .title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .badge{font-size:12px;color:#0b1024;background:var(--soft);padding:6px 14px;border-radius:999px;font-weight:700;letter-spacing:.02em;box-shadow:0 3px 8px rgba(0,0,0,0.2);}
+    h1{margin:6px 0 0;color:white;font-size:clamp(28px,3.5vw,40px);text-shadow:0 2px 4px rgba(0,0,0,0.3);}
+    p.lead{color:var(--muted);margin:12px 0 18px;font-size:1.1rem;}
+    .gallery{position:relative;display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0 18px}
+    .slide{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#0b1024;border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 20px rgba(0,0,0,0.4);transition:transform 0.3s ease;}
+    .slide:hover{transform:scale(1.02);}
+    .slide img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.02) contrast(1.02);transition:transform 0.5s ease;}
+    .slide:hover img{transform:scale(1.05);}
+    .slide .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.6));}
+    .slide .caption{position:absolute;left:14px;bottom:10px;color:#fff;font-size:14px;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,0.8);}
+    .controls{display:flex;justify-content:center;gap:10px;margin-top:6px}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.35);cursor:pointer;transition:all 0.3s ease;}
+    .dot:hover{background:var(--accent);}
+    .dot.active{background:var(--accent);border-color:var(--accent);transform:scale(1.2);}
+    .quotes{display:grid;gap:16px;margin:20px 0 25px}
+    blockquote{margin:0;padding:20px;border-left:4px solid var(--accent);background:rgba(255,255,255,.05);border-radius:12px;color:#e5e7eb;box-shadow:inset 0 0 15px rgba(0,0,0,0.2);transition:all 0.3s ease;}
+    blockquote:hover{background:rgba(255,255,255,.08);transform:translateY(-3px);}
+    blockquote p{font-size:1.05rem;line-height:1.5;}
+    blockquote footer{margin-top:10px;color:var(--muted);font-size:14px;font-style:italic;}
+    .letter{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.3);border-radius:16px;padding:25px;display:none;color:#f8fafc;margin-top:15px;animation:fadeIn 0.5s ease;}
+    .letter p{margin:0 0 15px;line-height:1.6;}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 10px;}
+    button{appearance:none;border:0;border-radius:999px;padding:14px 24px;font-weight:700;cursor:pointer;transition:all 0.3s ease;display:flex;align-items:center;gap:8px;}
+    .btn-primary{background:var(--accent);color:#0b1024;box-shadow:0 4px 12px rgba(245, 158, 11, 0.3);}
+    .btn-primary:hover{background:#e69008;box-shadow:0 6px 16px rgba(245, 158, 11, 0.4);transform:translateY(-2px);}
+    .btn-ghost{background:transparent;color:#e5e7eb;border:1px solid rgba(255,255,255,.35);}
+    .btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px);}
+    .footer{color:var(--muted);font-size:13px;text-align:center;margin-top:12px;}
+    .sparkles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;}
+    .sparkles i{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.65);animation:float 8s linear infinite;filter:blur(.2px)}
+    @keyframes float{from{transform:translateY(110vh) scale(.7);opacity:.9}to{transform:translateY(-10vh) scale(1);opacity:0}}
+    
+    /* Nuevos estilos para activación de audio */
+    .audio-activator {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #0b1024;
+      border-radius: 50px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 100;
+      animation: pulse 2s infinite;
+      font-weight: bold;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Modal para compartir */
+    .share-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .share-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-content {
+      background: #0f172a;
+      border-radius: 20px;
+      padding: 30px;
+      width: min(500px, 90vw);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+    
+    .share-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .share-option {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+    
+    .share-option:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    
+    .share-icon {
+      font-size: 28px;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+    
+    .share-input {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      color: white;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    
+    .copy-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #0b1024;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      margin-top: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    @media(min-width:720px){
+      .gallery{grid-template-columns:repeat(2,1fr)}
+      .quotes{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true"></div>
+  
+  <!-- Botón para activar audio -->
+  <div class="audio-activator" id="audioActivator">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+      <path d="M11.536 14.01A8.473 8.473 0 0 0 14.026 8a8.473 8.473 0 0 0-2.49-6.01l-.708.707A7.476 7.476 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/>
+      <path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.483 5.483 0 0 1 11.025 8a5.483 5.483 0 0 1-1.61 3.89l.706.706z"/>
+      <path d="M8.707 11.182A4.486 4.486 0 0 0 10.025 8a4.486 4.486 0 0 0-1.318-3.182L8 5.525A3.489 3.489 0 0 1 9.025 8 3.49 3.49 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/>
+    </svg>
+    Activar sonido
+  </div>
+  
+  <main class="wrap">
+    <section class="card">
+      <div class="title">
+        <span class="badge">Para Belén</span>
+        <h1>Un pequeño detalle — con mucho cariño</h1>
+      </div>
+      <p class="lead">Quise enviarte algo digital con palabras que me inspiran de Jesucristo y un mensajito especial para ti. 💛</p>
+      
+      <!-- Galería de 4 imágenes -->
+      <div class="gallery" id="gallery">
+        <figure class="slide">
+          <img src="descarga (6).jpeg" alt="Jesucristo"/>
+          <div class="overlay"></div>
+          <figcaption class="caption">“Venid a mí” — Mateo 11:28</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="descarga (7).jpeg" alt="Templo"/>
+          <div class="overlay"></div>
+          <figcaption class="caption">Templo: casa del Señor</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="mision.jpeg" alt="Imagen 3"/>
+          <div class="overlay"></div>
+          <figcaption class="caption">mision</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="templo.jpg" alt="Imagen 4"/>
+          <div class="overlay"></div>
+          <figcaption class="caption">La familia es eterna</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="Cochabamba Bolivia LDS Temple Night - Bekablo Creations.jpeg" alt="Imagen 4"/>
+          <div class="overlay"></div>
+          <figcaption class="caption">templo
+          </figcaption>
+        </figure>
+      </div>
+      <div class="controls" id="dots"></div>
+      
+      <div class="quotes">
+        <blockquote>
+          <p>“Y mirad que se hagan todas estas cosas con prudencia y orden; <strong>porque no se exige que un hombre corra más aprisa de lo que sus fuerzas le permiten</strong>.”</p>
+          <footer>Mosíah 4:27</footer>
+        </blockquote>
+        <blockquote>
+          <p>“Hijo mío, <strong>paz a tu alma</strong>; tu adversidad y tus aflicciones no serán más que por un breve momento.”</p>
+          <footer>DyC 121:7–8</footer>
+        </blockquote>
+      </div>
+      
+      <div class="actions">
+        <button class="btn-primary" id="open">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/>
+          </svg>
+          Abrir mi mensajito 
+        </button>
+        <button class="btn-ghost" id="share">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.499 2.499 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5zm-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+          </svg>
+          Compartir
+        </button>
+      </div>
+      
+      <div class="letter" id="letter">
+        <p> Belén</p>
+        <p>Admiro profundamente tu fe y la dedicación que das en tu llamamiento en las cosas temporales y espirituales . Sé que a veces quieres poder con todo, y justo por eso pensé en compartir contigo estos mensajes inspiradores. Recuerda que no estás sola; el Señor te ve y te sostiene en cada paso del camino.</p>
+        <p> hay una imagen de exito en la mision que me dejaste  <strong> creeme que ha vido  momentos en la cual me menti mal y no me sentia capaz de muchas cosas  pero el recordar esa ese simple dibujo me ayudo </strong> gracias por ello , gracias por seguir adelante, recuerda que el Señor esta feliz por todo lo que has hecho 
+        pero el no esta satisfecho, se que lograras muchas cosas en esta vida.
+        <p> me encantaria poder invitarte a tomar un helado o dar un paseo por el parque y conversar con calma. si te parece bien tu me dices el dia y la hora.
+                </p>
+                <p> feliz cumpleaños solo se cumple 20 una vez en la vida </p>
+      </p>
+       
+        <p style="margin-top:20px;color:var(--muted);font-size:14px">Con cariño,<br>Tu amigo</p>
+      </div>
+      
+      <p class="footer">Este es un detalle especial para ti. ¡Espero que te guste!</p>
+    </section>
+  </main>
+
+  <!-- Modal para compartir -->
+  <div class="share-modal" id="shareModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal">&times;</button>
+      <h2 style="margin-top: 0; color: var(--soft);">Compartir esta página</h2>
+      <p>Selecciona una opción para compartir:</p>
+      
+      <div class="share-options">
+        <div class="share-option" id="shareWhatsApp">
+          <div class="share-icon">📱</div>
+          <span>WhatsApp</span>
+        </div>
+        
+        <div class="share-option" id="shareFacebook">
+          <div class="share-icon">f</div>
+          <span>Facebook</span>
+        </div>
+        
+        <div class="share-option" id="shareTwitter">
+          <div class="share-icon">🐦</div>
+          <span>Twitter</span>
+        </div>
+      </div>
+      
+      <p style="margin-top: 20px;">O copia el enlace:</p>
+      <input type="text" class="share-input" id="shareLink" readonly>
+      <button class="copy-btn" id="copyLink">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+          <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+        </svg>
+        Copiar enlace
+      </button>
+    </div>
+  </div>
+
+  <!-- Música de bienvenida al entrar -->
+  <audio id="welcomeMusic" muted loop>
+    <source src="music sud.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Música del mensaje -->
+  <audio id="messageMusic" loop>
+    <source src="spirit audio.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Sparkles
+    const sparkleHost = document.querySelector('.sparkles');
+    for (let i=0;i<48;i++){
+      const s=document.createElement('i');
+      const left=Math.random()*100;const delay=Math.random()*-8;const dur=6+Math.random()*6;
+      s.style.left=left+"%";s.style.animationDuration=dur+"s";s.style.animationDelay=delay+"s";
+      sparkleHost.appendChild(s);
+    }
+
+    // Galería
+    const slides=[...document.querySelectorAll('.slide')];
+    const dots=document.getElementById('dots');
+    let current=0;
+    function setActive(i){
+      slides.forEach((el,idx)=>{el.style.display= idx===i? 'block':'none'});
+      [...dots.children].forEach((d,idx)=>{d.classList.toggle('active', idx===i)})
+    }
+    slides.forEach((_,i)=>{
+      const d=document.createElement('button');
+      d.className='dot';
+      d.addEventListener('click',()=>{current=i;setActive(current)});
+      dots.appendChild(d);
+    });
+    setActive(0);
+    setInterval(()=>{current=(current+1)%slides.length;setActive(current)}, 5000);
+
+    // Botón abrir mensaje y reproducir música del mensaje
+    const openBtn = document.getElementById('open');
+    const letter = document.getElementById('letter');
+    const messageMusic = document.getElementById('messageMusic');
+    openBtn.addEventListener('click', () => {
+      letter.style.display = letter.style.display==='block' ? 'none':'block';
+      openBtn.innerHTML = letter.style.display==='block' ? 
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/></svg> Ocultar mensajito' : 
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg> Abrir mi mensajito 💌';
+      
+      if(letter.style.display==='block'){
+        // Pausar música de bienvenida y reproducir música del mensaje
+        welcomeMusic.pause();
+        messageMusic.play().catch(err=>console.log("Reproducción bloqueada"));
+      } else {
+        messageMusic.pause();
+        messageMusic.currentTime=0;
+        // Volver a reproducir música de bienvenida
+        welcomeMusic.play().catch(err=>console.log("Reproducción bloqueada"));
+      }
+    });
+
+    // Activación de audio
+    const audioActivator = document.getElementById('audioActivator');
+    const welcomeMusic = document.getElementById('welcomeMusic');
+    
+    // Intentar reproducir automáticamente (puede fallar en algunos navegadores)
+    welcomeMusic.play().catch(error => {
+      console.log("Reproducción automática bloqueada");
+    });
+    
+    // Controlador para activar audio manualmente
+    audioActivator.addEventListener('click', () => {
+      // Quitar muted y reproducir
+      welcomeMusic.muted = false;
+      welcomeMusic.play().then(() => {
+        // Ocultar el botón después de activar
+        audioActivator.style.display = 'none';
+      }).catch(error => {
+        console.log("Reproducción manual falló", error);
+      });
+    });
+    
+    // Ocultar el activador si el audio ya se está reproduciendo
+    welcomeMusic.addEventListener('playing', () => {
+      audioActivator.style.display = 'none';
+    });
+
+    // Compartir - Sistema mejorado
+    const shareBtn = document.getElementById('share');
+    const shareModal = document.getElementById('shareModal');
+    const closeModal = document.getElementById('closeModal');
+    const shareLink = document.getElementById('shareLink');
+    const copyLink = document.getElementById('copyLink');
+    
+    // Abrir modal de compartir
+    shareBtn.addEventListener('click', () => {
+      shareModal.classList.add('active');
+      
+      // Generar URL para compartir
+      let url;
+      if (window.location.href.startsWith('file:')) {
+        // Si es un archivo local, mostrar mensaje
+        url = "Sube esta página a un servidor web para compartirla";
+        shareLink.value = url;
+        copyLink.disabled = true;
+      } else {
+        url = window.location.href;
+        shareLink.value = url;
+        copyLink.disabled = false;
+      }
+    });
+    
+    // Cerrar modal
+    closeModal.addEventListener('click', () => {
+      shareModal.classList.remove('active');
+    });
+    
+    // Copiar enlace
+    copyLink.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareLink.value);
+        copyLink.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg> ¡Copiado!';
+        setTimeout(() => {
+          copyLink.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg> Copiar enlace';
+        }, 2000);
+      } catch (e) {
+        alert('No pude copiar el enlace.');
+      }
+    });
+    
+    // Compartir en WhatsApp
+    document.getElementById('shareWhatsApp').addEventListener('click', () => {
+      const text = "Mira esta página especial que creé para ti 💛";
+      const url = window.location.href;
+      
+      if (url.startsWith('file:')) {
+        alert('Para compartir, primero sube esta página a un servidor web.');
+      } else {
+        const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + url)}`;
+        window.open(whatsappUrl, '_blank');
+      }
+    });
+    
+    // Compartir en Facebook
+    document.getElementById('shareFacebook').addEventListener('click', () => {
+      const url = window.location.href;
+      
+      if (url.startsWith('file:')) {
+        alert('Para compartir, primero sube esta página a un servidor web.');
+      } else {
+        const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+        window.open(facebookUrl, '_blank', 'width=600,height=400');
+      }
+    });
+    
+    // Compartir en Twitter
+    document.getElementById('shareTwitter').addEventListener('click', () => {
+      const text = "Mira esta página especial que creé para ti 💛";
+      const url = window.location.href;
+      
+      if (url.startsWith('file:')) {
+        alert('Para compartir, primero sube esta página a un servidor web.');
+      } else {
+        const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+        window.open(twitterUrl, '_blank', 'width=600,height=400');
+      }
+    });
+  </script>
+</body>
+</html>
